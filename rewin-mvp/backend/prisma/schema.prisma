@@ -1,0 +1,130 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Condition {
+  EXCELENTE
+  MUY_BUENO
+}
+
+enum UnitStatus {
+  IN_STOCK
+  RESERVED
+  SOLD
+  IN_REPAIR
+  DISCARDED
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  FULFILLING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+model Product {
+  id          Int      @id @default(autoincrement())
+  brand       String
+  model       String
+  slug        String   @unique
+  title       String
+  description String?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  variants Variant[]
+}
+
+model Variant {
+  id                Int       @id @default(autoincrement())
+  productId         Int
+  storageGb         Int
+  condition         Condition
+  batteryMinPercent Int       @default(85)
+  priceEur          Int
+  stock             Int       @default(0)
+  esimOnly          Boolean   @default(false)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  product    Product   @relation(fields: [productId], references: [id])
+  units      Unit[]
+  orderItems OrderItem[]
+
+  @@index([productId])
+}
+
+model Unit {
+  id             Int        @id @default(autoincrement())
+  imei           String?    @unique
+  supplier       String
+  supplierGrade  String
+  supplierCostEur Float
+  isEsimOnly     Boolean    @default(false)
+  status         UnitStatus @default(IN_STOCK)
+  condition      Condition
+  batteryPercent Int?
+  variantId      Int?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  variant        Variant?   @relation(fields: [variantId], references: [id])
+
+  @@index([variantId])
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now())
+  orders    Order[]
+}
+
+model Order {
+  id                     Int         @id @default(autoincrement())
+  userId                 Int?
+  email                  String
+  shippingName           String
+  shippingPhone          String?
+  shippingAddressLine1   String
+  shippingAddressLine2   String?
+  shippingPostalCode     String
+  shippingCity           String
+  shippingProvince       String
+  totalEur               Int
+  currency               String      @default("EUR")
+  status                 OrderStatus @default(PENDING_PAYMENT)
+  stripeCheckoutSessionId String?    @unique
+  createdAt              DateTime    @default(now())
+  updatedAt              DateTime    @updatedAt
+
+  user   User?       @relation(fields: [userId], references: [id])
+  items  OrderItem[]
+
+  @@index([userId])
+}
+
+model OrderItem {
+  id           Int     @id @default(autoincrement())
+  orderId      Int
+  variantId    Int
+  quantity     Int     @default(1)
+  unitPriceEur Int
+
+  order   Order   @relation(fields: [orderId], references: [id])
+  variant Variant @relation(fields: [variantId], references: [id])
+
+  @@index([orderId])
+  @@index([variantId])
+}
+

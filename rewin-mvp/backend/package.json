@@ -1,0 +1,28 @@
+{
+  "name": "rewin-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "migrate": "prisma migrate dev",
+    "seed": "tsx src/seed.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^5",
+    "cors": "^2",
+    "dotenv": "^16",
+    "express": "^4",
+    "stripe": "^16",
+    "zod": "^3"
+  },
+  "devDependencies": {
+    "@types/express": "^4",
+    "@types/node": "^20",
+    "prisma": "^5",
+    "tsx": "^4",
+    "typescript": "^5"
+  }
+}
